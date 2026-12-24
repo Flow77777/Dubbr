@@ -11,8 +11,9 @@
       "apk": "Dubbr-v2.0.0.apk",
       "releasedAt": "2026-12-24",
       "branch": "arena/f303d3d8-dubbr",
-      "sha256": null,
-      "sizeBytes": null,
+      "sha256": "880494b22dc61e80a2d89c6b81d86fcd9c3e46afef957340e271acef10d68ff7",
+      "sizeBytes": 78922568,
+      "releaseUrl": "https://github.com/Flow77777/Dubbr/releases/tag/v2.0.0",
       "apiUsed": false,
       "inputMode": "file-only",
       "highlights": [
