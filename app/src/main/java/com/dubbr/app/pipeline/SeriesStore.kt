@@ -18,8 +18,6 @@ data class CharacterProfile(
     var sid: Int, // voice index inside the series voices.bin
     var weights: Map<Int, Float>, // recipe used to create this voice (offline)
     var embedding: FloatArray?, // representative speaker embedding
-    var provider: String = "offline", // "offline" | "arena"
-    var arenaVoiceId: String? = null, // ID permanente da voz no arena.ai
     var label: String = "", // descrição livre / apelido do personagem
     var createdAt: Long = 0L,
     var locked: Boolean = true, // voz travada: nunca é recriada em continuações
@@ -33,8 +31,6 @@ data class CharacterProfile(
         weights.forEach { (k, v) -> w.put(k.toString(), v) }
         put("weights", w)
         embedding?.let { put("embedding", JSONArray(it.toList())) }
-        put("provider", provider)
-        put("arenaVoiceId", arenaVoiceId ?: JSONObject.NULL)
         put("label", label)
         put("createdAt", createdAt)
         put("locked", locked)
@@ -59,8 +55,6 @@ data class CharacterProfile(
                 sid = o.optInt("sid", 0),
                 weights = weights,
                 embedding = emb,
-                provider = o.optString("provider", "offline"),
-                arenaVoiceId = o.optString("arenaVoiceId", "").takeIf { it.isNotBlank() },
                 label = o.optString("label", ""),
                 createdAt = o.optLong("createdAt", 0L),
                 locked = o.optBoolean("locked", true),

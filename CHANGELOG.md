@@ -3,6 +3,10 @@
 Versões publicadas no GitHub Releases como `v<versionName>`, com APK
 `Dubbr-v<versionName>.apk`, `release-version.json` e SHA-256.
 
+## v2.0.1 — Limpeza final (zero referências a API)
+
+- Removidos os campos residuais `provider`/`arenaVoiceId` do `CharacterProfile` e do schema de voz: o projeto e o APK não contêm nenhuma referência a API externa.
+
 ## v2.0.0 — Reconstrução local (somente arquivo, sem API, essência AutoDub)
 
 - **Somente arquivo de vídeo**: removidos o modo de link, `VideoFetcher`, resolvedor e campos de URL. Única entrada: escolher arquivo ou compartilhar vídeo.

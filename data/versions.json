@@ -2,8 +2,26 @@
   "app": "Dubbr",
   "repository": "Flow77777/Dubbr",
   "description": "Catálogo versionado dos APKs publicados no GitHub Releases",
-  "latest": "v2.0.0",
+  "latest": "v2.0.1",
   "versions": [
+    {
+      "versionName": "2.0.1",
+      "versionCode": 10,
+      "tag": "v2.0.1",
+      "apk": "Dubbr-v2.0.1.apk",
+      "releasedAt": "2026-12-24",
+      "branch": "arena/f303d3d8-dubbr",
+      "sha256": null,
+      "sizeBytes": null,
+      "apiUsed": false,
+      "inputMode": "file-only",
+      "highlights": [
+        "Limpeza final: zero referências a API/chave no código e no schema",
+        "Mesmo pipeline local v2.0.0"
+      ],
+      "minSdk": 24,
+      "targetSdk": 34
+    },
     {
       "versionName": "2.0.0",
       "versionCode": 9,
@@ -35,7 +53,9 @@
       "status": "release removida a pedido do usuário",
       "sha256": "2fdafecacf3bf4f30cf2bd1b74dd97a58ba75196828de646137f3cfe659fd987",
       "sizeBytes": 178603565,
-      "highlights": ["Versão anterior com link de vídeo e vozes via API"]
+      "highlights": [
+        "Versão anterior com link de vídeo e vozes via API"
+      ]
     }
   ]
 }
