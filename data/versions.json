@@ -11,8 +11,8 @@
       "apk": "Dubbr-v2.0.1.apk",
       "releasedAt": "2026-12-24",
       "branch": "arena/f303d3d8-dubbr",
-      "sha256": null,
-      "sizeBytes": null,
+      "sha256": "56992e7d392af3e05f6fab29ddbb3a86cb4326561df3e3ffae9a9d6e10ebf609",
+      "sizeBytes": 78922568,
       "apiUsed": false,
       "inputMode": "file-only",
       "highlights": [
@@ -20,7 +20,8 @@
         "Mesmo pipeline local v2.0.0"
       ],
       "minSdk": 24,
-      "targetSdk": 34
+      "targetSdk": 34,
+      "releaseUrl": "https://github.com/Flow77777/Dubbr/releases/tag/v2.0.1"
     },
     {
       "versionName": "2.0.0",

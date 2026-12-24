@@ -1,6 +1,6 @@
 # Dubbr — Dublagem local de qualquer vídeo para Português (Brasil)
 
-**v2.0.0 (`versionCode 9`)** · **somente arquivo de vídeo** · **100% sem API, sem chave e sem login**
+**v2.0.1 (`versionCode 10`)** · **somente arquivo de vídeo** · **100% sem API, sem chave e sem login**
 
 Dubbr pega a **essência do [`autodub.crx`](assets/autodub.crx)** (o arquivo que você enviou ao GitHub) e a transforma de uma extensão presa ao YouTube em um **APK Android e um site** que dublam **qualquer vídeo que você enviar**, inteiramente no aparelho.
 
@@ -25,7 +25,8 @@ Dubbr pega a **essência do [`autodub.crx`](assets/autodub.crx)** (o arquivo que
 ## Downloads
 | Versão | APK |
 |---|---|
-| **v2.0.0** (versionCode 9) | [`Dubbr-v2.0.0.apk`](https://github.com/Flow77777/Dubbr/releases/tag/v2.0.0) |
+| **v2.0.1** (versionCode 10) | [`Dubbr-v2.0.1.apk`](https://github.com/Flow77777/Dubbr/releases/tag/v2.0.1) |
+| v2.0.0 (versionCode 9) | [`Dubbr-v2.0.0.apk`](https://github.com/Flow77777/Dubbr/releases/tag/v2.0.0) |
 
 Catálogo completo e SHA-256 em [`data/versions.json`](data/versions.json).
 

@@ -1,6 +1,6 @@
 # Dubbr v2.0.0 — Plano Completo (sem API, somente arquivo)
 
-**Branch:** `arena/f303d3d8-dubbr` · **APK:** `v2.0.0` (`versionCode 9`) · **Repositório:** `Flow77777/Dubbr`
+**Branch:** `arena/f303d3d8-dubbr` · **APK:** `v2.0.1` (`versionCode 10`) · **Repositório:** `Flow77777/Dubbr`
 
 O Dubbr v2.0.0 reconstrói o aplicativo de dublagem com a **mesma essência do `autodub.crx`** que você enviou ao GitHub, porém transformado de uma extensão presa ao YouTube para um **APK e um site que aceitam qualquer arquivo de vídeo**, **sem usar API alguma, sem chave de API e sem login**.
 
