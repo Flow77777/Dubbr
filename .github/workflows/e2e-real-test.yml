@@ -1,0 +1,245 @@
+name: Real Dubbr pipeline test (outside the APK)
+
+# Runs the Dubbr pipeline against a real generated video, on a real Linux host
+# with the same native engine (sherpa-onnx from master) and the same model
+# bundles the app ships. This is NOT the Android app — it is the end-to-end
+# proof that decode -> diarize -> ASR -> embeddings -> translate -> TTS -> mix
+# -> mux actually works with the real models.
+
+on:
+  # Push-trigger plus dispatch: this job downloads ~0.7 GB of models and builds
+  # a C++ wheel, so it is NOT run on every push of unrelated branches. It runs
+  # on pushes to the working branch (one build per change) and can also be
+  # triggered manually.
+  push:
+    branches: [arena/399737d0-dubbr]
+    paths:
+      - 'tools/real_pipeline_test.py'
+      - '.github/workflows/e2e-real-test.yml'
+      - 'app/src/main/java/com/dubbr/app/**'
+      - 'app/build.gradle.kts'
+  workflow_dispatch:
+    inputs:
+      sherpa_commit:
+        description: 'sherpa-onnx master commit to build (e.g. ad851e937bf7...)'
+        required: false
+        default: 'ad851e937bf70b2f8fa6eb6d94aa52c1989d86e4'
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Dub a real video via the real pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout Dubbr
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # The C++ wheel build takes 5-10 minutes and does not change across
+      # pushes that only touch the Dubbr-side harness/app code. Cache it by
+      # sherpa-onnx master SHA: rebuild only when upstream master moves.
+      - name: Resolve sherpa-onnx master SHA
+        id: sherpa
+        shell: bash
+        run: |
+          SHA=$(git ls-remote https://github.com/k2-fsa/sherpa-onnx.git refs/heads/master | cut -f1)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "sherpa-onnx master: $SHA"
+
+      - name: Restore sherpa-onnx wheel cache
+        id: wheel-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/wheel-cache
+          key: sherpa-onnx-linux-x64-py312-${{ steps.sherpa.outputs.sha }}
+
+      - name: Build sherpa-onnx Python wheel from master
+        id: wheel-build
+        shell: bash
+        run: |
+          set -euo pipefail
+          SHERPA_COMMIT="${{ inputs.sherpa_commit }}"
+          FORCE_BUILD=""
+          if [ -n "$SHERPA_COMMIT" ] && [ "$SHERPA_COMMIT" != "$(git ls-remote https://github.com/k2-fsa/sherpa-onnx.git refs/heads/master | cut -f1)" ]; then
+            FORCE_BUILD="1"
+          fi
+          if [ "${{ steps.wheel-cache.outputs.cache-hit }}" = "true" ] && [ -z "$FORCE_BUILD" ]; then
+            echo "== wheel cache hit — reusing /tmp/wheel-cache =="
+          else
+            echo "== cloning sherpa-onnx =="
+            rm -rf /tmp/sherpa-onnx /tmp/wheel-cache
+            if [ -n "$SHERPA_COMMIT" ] && [ "$SHERPA_COMMIT" != "$(git ls-remote https://github.com/k2-fsa/sherpa-onnx.git refs/heads/master | cut -f1)" ]; then
+              echo "using custom sherpa_commit: $SHERPA_COMMIT"
+              git clone --depth 1 --no-checkout --filter=blob:none https://github.com/k2-fsa/sherpa-onnx.git /tmp/sherpa-onnx
+              cd /tmp/sherpa-onnx
+              git fetch --depth 1 origin "$SHERPA_COMMIT"
+              git checkout FETCH_HEAD
+            else
+              echo "cloning sherpa-onnx master (shallow)"
+              git clone --depth 1 --branch master https://github.com/k2-fsa/sherpa-onnx.git /tmp/sherpa-onnx
+              cd /tmp/sherpa-onnx
+            fi
+            echo "commit: $(git rev-parse HEAD)"
+            sudo apt-get update -q
+            sudo apt-get install -y ninja-build
+            echo "== installing build deps =="
+            python3 -m pip install --upgrade pip "setuptools>=70.1" wheel numpy
+            echo "== building (this can take 15-40 minutes) =="
+            export SHERPA_ONNX_CMAKE_ARGS="-G Ninja -DCMAKE_BUILD_TYPE=Release -DSHERPA_ONNX_ENABLE_BINARY=OFF"
+            export SHERPA_ONNX_MAKE_ARGS="-j $(nproc)"
+            python3 setup.py bdist_wheel
+            mkdir -p /tmp/wheel-cache
+            cp dist/*.whl /tmp/wheel-cache/
+          fi
+          echo "== installing the wheel =="
+          python3 -m pip install /tmp/wheel-cache/*.whl
+          echo "== import check =="
+          cd /
+          python3 -c "import sherpa_onnx; print('sherpa-onnx OK'); print('has MT:', hasattr(sherpa_onnx, 'OfflineMachineTranslation')); print('has TTS:', hasattr(sherpa_onnx, 'OfflineTts')); print('has diarization:', hasattr(sherpa_onnx, 'OfflineSpeakerDiarization')); print('has ASR factory:', hasattr(sherpa_onnx.OfflineRecognizer, 'from_whisper'))"
+
+      - name: Save sherpa-onnx wheel cache
+        if: steps.wheel-build.conclusion == 'success' && steps.wheel-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/wheel-cache
+          key: sherpa-onnx-linux-x64-py312-${{ steps.sherpa.outputs.sha }}
+
+      - name: Install test dependencies
+        shell: bash
+        run: |
+          python3 -m pip install --upgrade pip numpy
+
+      - name: Verify ffmpeg/ffprobe are available (install if missing)
+        shell: bash
+        run: |
+          if ! which ffmpeg ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -q
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+
+      - name: Download and unpack the model bundles (same assets the app ships)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          python3 - <<'PY'
+          from pathlib import Path
+          import importlib.util, sys
+          spec = importlib.util.spec_from_file_location("real_pipeline_test", "tools/real_pipeline_test.py")
+          mod = importlib.util.module_from_spec(spec)
+          sys.modules["real_pipeline_test"] = mod
+          spec.loader.exec_module(mod)
+          workdir = Path("artifacts/e2e-test")
+          models = mod.ensure_models(workdir, "ffmpeg")
+          print("models at:", models)
+          for d in sorted(models.iterdir()):
+              print(f"  {d.name}: {sum(f.stat().st_size for f in d.rglob('*') if f.is_file())} bytes, "
+                    f"{len(list(d.rglob('*')))} entries")
+          PY
+
+      - name: Build the synthetic input video (stage 0)
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --stop-after input-build
+
+      # Run the pipeline stage by stage. CI logs are not fetchable from the
+      # sandbox (host not reachable), so the step names + job statuses are the
+      # debugging signal: the failing step names the stage. Each stage step
+      # exits 0 on success — the harness runs the real code, not a mock.
+      - name: 'Stage: extract 16kHz'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4 --stop-after extract-decode
+
+      - name: 'Stage: language probe'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4 --stop-after language-probe
+
+      - name: 'Stage: diarize'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4 --stop-after diarize
+
+      - name: 'Stage: ASR (first segment)'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4 --stop-after asr-first
+
+      - name: 'Stage: ASR per segment (full)'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4 --stop-after asr
+
+      - name: 'Stage: embeddings + characters'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4 --stop-after embeddings
+
+      - name: 'Stage: translation'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4 --stop-after translate
+
+      - name: 'Stage: TTS'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4 --stop-after tts
+
+      - name: 'Stage: mix + mux'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4 --stop-after mux
+
+      - name: 'Stage: verify (full pipeline)'
+        shell: bash
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/real_pipeline_test.py --workdir /tmp/e2e-workdir --artifacts artifacts/e2e-test --skip-input-build --existing-video /tmp/e2e-workdir/test_input.mp4
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-report
+          path: |
+            artifacts/e2e-test/diagnostic.log
+            artifacts/e2e-test/test_input.mp4
+            artifacts/e2e-test/dubbed_output.mp4
+            artifacts/e2e-test/dub_mix.wav
+            artifacts/e2e-test/pipeline.log
+          retention-days: 30
+          if-no-files-found: ignore

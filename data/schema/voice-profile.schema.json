@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Flow77777/Dubbr/blob/main/data/schema/voice-profile.schema.json",
+  "title": "DubbrVoiceProfile",
+  "description": "Voz permanente de um personagem. locked=true garante que a voz nunca seja recriada em continuações.",
+  "type": "object",
+  "required": ["id", "name", "gender", "provider", "locked"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^c[0-9]+$" },
+    "name": { "type": "string" },
+    "gender": { "enum": ["M", "F"] },
+    "provider": { "enum": ["arena", "offline"] },
+    "arenaVoiceId": { "type": ["string", "null"], "description": "ID permanente criado uma única vez na API do arena.ai" },
+    "sid": { "type": "integer", "description": "Índice permanente no arquivo *.bin de vozes do projeto (-1 quando Arena.ai)" },
+    "weights": {
+      "type": "object",
+      "description": "Receita determinística da mistura de vozes base (offline)",
+      "additionalProperties": { "type": "number" }
+    },
+    "embedding": {
+      "type": ["array", "null"],
+      "items": { "type": "number" },
+      "description": "Embedding do locutor para casamento entre episódios"
+    },
+    "label": { "type": "string" },
+    "createdAt": { "type": "integer" },
+    "locked": { "type": "boolean", "const": true }
+  }
+}

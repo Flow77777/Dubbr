@@ -1,0 +1,79 @@
+{
+  "app": "Dubbr",
+  "repository": "Flow77777/Dubbr",
+  "description": "Catálogo versionado dos APKs publicados no GitHub Releases",
+  "latest": "v1.0.0",
+  "versions": [
+    {
+      "versionName": "1.0.0",
+      "versionCode": 8,
+      "tag": "v1.0.0",
+      "apk": "Dubbr-v1.0.0.apk",
+      "releasedAt": "2026-12-24",
+      "branch": "arena/f303d3d8-dubbr",
+      "sha256": "2fdafecacf3bf4f30cf2bd1b74dd97a58ba75196828de646137f3cfe659fd987",
+      "sizeBytes": 178603565,
+      "releaseUrl": "https://github.com/Flow77777/Dubbr/releases/tag/v1.0.0",
+      "highlights": [
+        "Aba Projetos com biblioteca de vozes e histórico de vídeos",
+        "Entrada por arquivo ou link de vídeo",
+        "Vozes permanentes por personagem via Arena.ai ou offline",
+        "Continuar vídeo preservando as vozes dos personagens anteriores",
+        "Releases APK numeradas e checksum SHA-256 no GitHub"
+      ],
+      "minSdk": 24,
+      "targetSdk": 34
+    },
+    {
+      "versionName": "0.2.5",
+      "versionCode": 7,
+      "tag": "v0.2.5",
+      "apk": "app-debug.apk",
+      "releasedAt": "2026-12-23",
+      "sha256": null,
+      "sizeBytes": null,
+      "highlights": [
+        "Orçamento de memória ajustado ao mix streaming",
+        "Pipeline offline com ASR, diarização, MT e TTS"
+      ],
+      "minSdk": 24,
+      "targetSdk": 34
+    },
+    {
+      "versionName": "0.2.4",
+      "versionCode": 6,
+      "tag": "v0.2.4",
+      "apk": "app-debug.apk",
+      "releasedAt": "2026-12-23",
+      "sha256": null,
+      "sizeBytes": null,
+      "highlights": ["Mix streaming in-place", "Preflight de memória honesto"],
+      "minSdk": 24,
+      "targetSdk": 34
+    },
+    {
+      "versionName": "0.2.3",
+      "versionCode": 5,
+      "tag": "v0.2.3",
+      "apk": "app-debug.apk",
+      "releasedAt": "2026-12-23",
+      "sha256": null,
+      "sizeBytes": null,
+      "highlights": ["Engines liberadas por estágio", "Teste E2E com vídeo real"],
+      "minSdk": 24,
+      "targetSdk": 34
+    },
+    {
+      "versionName": "0.1.0",
+      "versionCode": 1,
+      "tag": "v0.1.0",
+      "apk": "app-debug.apk",
+      "releasedAt": "2026-12-22",
+      "sha256": null,
+      "sizeBytes": null,
+      "highlights": ["Primeiro APK com pipeline completo de dublagem offline"],
+      "minSdk": 24,
+      "targetSdk": 34
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+Apache License 2.0 (app code)
+
+Copyright 2026 Flow77777
+
+This file bundles the Apache License 2.0 text for the Dubbr app code.
+Native sherpa-onnx library built from source (see .github/workflows/build-apk.yml)
+is licensed under the Apache License 2.0; see its upstream README and LICENSE at
+https://github.com/k2-fsa/sherpa-onnx (Apache-2.0). The machine-translation model
+weights are NOT Apache-2.0 — see docs/MODELS.md (VoxNexus MT Community License 1.0
+and Google Gemma Terms).
+
+A copy of the full Apache 2.0 text is available at:
+https://www.apache.org/licenses/LICENSE-2.0

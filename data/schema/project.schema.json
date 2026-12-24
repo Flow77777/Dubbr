@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Flow77777/Dubbr/blob/main/data/schema/project.schema.json",
+  "title": "DubbrProject",
+  "description": "Arquivo de projeto do Dubbr: agrupa vídeos dublados e a biblioteca permanente de vozes dos personagens.",
+  "type": "object",
+  "required": ["name", "characters", "videos"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 2 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "createdAt": { "type": "integer", "description": "Epoch millis" },
+    "updatedAt": { "type": "integer", "description": "Epoch millis" },
+    "sourceLanguage": { "type": "string", "description": "Código ISO ou vazio para detecção automática" },
+    "voiceProvider": { "enum": ["auto", "arena", "offline"] },
+    "characters": {
+      "type": "array",
+      "items": { "$ref": "voice-profile.schema.json" }
+    },
+    "videos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "sourceType"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "sourceType": { "enum": ["file", "link"] },
+          "sourceUrl": { "type": ["string", "null"] },
+          "outputFile": { "type": "string" },
+          "createdAt": { "type": "integer" },
+          "sourceLanguage": { "type": "string" },
+          "durationSec": { "type": "number" },
+          "lines": { "type": "integer" },
+          "characters": { "type": "integer" },
+          "voiceProvider": { "type": "string" },
+          "speakerMap": {
+            "type": "object",
+            "description": "Mapeia o índice do locutor na diarização para o id permanente do personagem",
+            "additionalProperties": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

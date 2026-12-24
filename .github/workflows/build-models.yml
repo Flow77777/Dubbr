@@ -1,0 +1,163 @@
+name: Build model bundles
+
+# Downloads the sherpa-onnx model archives and repacks them as flat .zip
+# bundles (matching ModelManifest) into the `dubbr-models` release of this
+# repository. The app downloads these zips on first run.
+#
+# NOTE: not triggered by pushes — only on demand, or when this workflow file
+# itself changes. Releases must not be created by incidental pushes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to publish the model bundles into (must match ModelManifest.RELEASE_TAG)'
+        required: true
+        default: 'dubbr-models'
+  push:
+    branches: [main, arena/399737d0-dubbr]
+    paths:
+      - '.github/workflows/build-models.yml'
+      - 'docs/MODELS.md'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Download + repack model bundles
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout Dubbr
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install zip tools
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zip unzip
+
+      - name: Add model sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/models && cd /tmp/models
+
+          # whisper-base (ASR)
+          curl -fsSL -o whisper.tar.bz2 \
+            https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.tar.bz2
+          # pyannote segmentation (speaker diarization — speaker count)
+          curl -fsSL -o pyannote.tar.bz2 \
+            https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2
+          # VoxNexus MT 0.6B int4 (machine translation — ASR detected -> por_Latn)
+          curl -fsSL -o mt.tar.bz2 \
+            https://github.com/k2-fsa/sherpa-onnx/releases/download/mt-models/sherpa-onnx-voxnexus-mt-0.6b-int4.tar.bz2
+          # Supertonic3 tts int8 (voice synthesis)
+          curl -fsSL -o supertonic.tar.bz2 \
+            https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
+          # WeSpeaker/3dspeaker campplus (speaker embeddings) — bare .onnx
+          curl -fsSL -o wespeaker.onnx \
+            https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx
+
+          ls -lh
+
+      - name: Repack as flat zips
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/models
+
+          # Stage only the files the app actually loads, flat (basename).
+          rm -rf stage
+          mkdir -p stage/whisper stage/pyannote stage/mt stage/supertonic stage/wespeaker
+
+          rm -rf extract && mkdir -p extract
+          tar -xjf whisper.tar.bz2 -C extract
+          find extract -type f \
+            \( -name 'base-encoder.onnx' -o -name 'base-decoder.onnx' -o -name 'base-tokens.txt' \) \
+            -exec cp {} stage/whisper/ \;
+          # The ASR engine needs the tokenizer — without it the whisper decode
+          # silently comes out empty. Fail fast rather than publish a broken bundle.
+          test -f stage/whisper/base-encoder.onnx
+          test -f stage/whisper/base-decoder.onnx
+          test -f stage/whisper/base-tokens.txt
+
+          rm -rf extract && mkdir -p extract
+          tar -xjf pyannote.tar.bz2 -C extract
+          find extract -type f \
+            -name 'model.onnx' \
+            -exec cp {} stage/pyannote/ \;
+
+          rm -rf extract && mkdir -p extract
+          tar -xjf mt.tar.bz2 -C extract
+          find extract -type f \
+            \( -name 'encoder.onnx' -o -name 'decoder.onnx' -o -name 'shared_weights.data' \
+                 -o -name 'tokenizer.json' -o -name 'original-README.md' \) \
+            -exec cp {} stage/mt/ \;
+
+          rm -rf extract && mkdir -p extract
+          tar -xjf supertonic.tar.bz2 -C extract
+          find extract -type f \
+            \( -iname 'duration_predictor*.int8.onnx' -o -iname 'text_encoder*.int8.onnx' \
+                 -o -iname 'vector_estimator*.int8.onnx' -o -iname 'vocoder*.int8.onnx' \
+                 -o -name 'tts.json' -o -name 'unicode_indexer.bin' -o -name 'voice.bin' \) \
+            -exec cp {} stage/supertonic/ \;
+
+          cp wespeaker.onnx stage/wespeaker/
+
+          echo "=== staged contents ==="
+          find stage -type f | sort
+          # Fail fast with a clear message if any stage ended up empty.
+          for d in whisper pyannote mt supertonic wespeaker; do
+            n=$(find "stage/$d" -type f | wc -l)
+            if [ "$n" -lt 1 ]; then
+              echo "ERROR: stage/$d is empty — the expected file(s) were not found"; exit 1
+            fi
+            echo "stage/$d: $n file(s)"
+          done
+
+      - name: Zip bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Zip the file contents at the zip ROOT — the app untars into its
+          # models dir, so files must land directly under <models>/<dirName>/.
+          cd /tmp/models
+          (cd stage/whisper   && zip -r /tmp/models/whisper-base.zip .)
+          (cd stage/pyannote  && zip -r /tmp/models/pyannote.zip .)
+          (cd stage/wespeaker && zip -r /tmp/models/wespeaker.zip .)
+          (cd stage/mt       && zip -r /tmp/models/voxnexus-mt-int4.zip .)
+          (cd stage/supertonic && zip -r /tmp/models/supertonic3.zip .)
+          ls -lh /tmp/models/*.zip
+
+      - name: Verify app expects these zips
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep this check in sync with ModelManifest.bundles (zipName) in the app.
+          cd "$GITHUB_WORKSPACE"
+          for z in whisper-base.zip pyannote.zip wespeaker.zip voxnexus-mt-int4.zip supertonic3.zip; do
+            if ! grep -q "\"$z\"" app/src/main/java/com/dubbr/app/models/ModelManifest.kt; then
+              echo "ERROR: $z is not referenced by ModelManifest.kt"; exit 1
+            fi
+          done
+
+      - name: Publish model bundles to ${{ inputs.release_tag || 'dubbr-models' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || 'dubbr-models' }}
+          name: Model bundles
+          draft: true
+          prerelease: false
+          files: |
+            /tmp/models/whisper-base.zip
+            /tmp/models/pyannote.zip
+            /tmp/models/wespeaker.zip
+            /tmp/models/voxnexus-mt-int4.zip
+            /tmp/models/supertonic3.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dubbr</string>
+    <string name="choose_video">Escolher vídeo do aparelho</string>
+    <string name="project_name">Nome do projeto (ex.: Minha Série T1)</string>
+    <string name="is_continuation">Continuar vídeo (manter as mesmas vozes dos personagens anteriores)</string>
+    <string name="dub_video">Dublar vídeo para Português (Brasil)</string>
+    <string name="open_result">Abrir vídeo dublado</string>
+    <string name="status_idle">Pronto. Escolha um vídeo para começar.</string>
+    <string name="status_no_video">Escolha um vídeo primeiro.</string>
+    <string-array name="original_audio_modes">
+        <item>Abaixado durante a dublagem</item>
+        <item>Sem alteração</item>
+        <item>Silenciado</item>
+    </string-array>
+    <string-array name="subtitle_modes">
+        <item>Tradução + original (bilíngue)</item>
+        <item>Só tradução</item>
+        <item>Oculta</item>
+    </string-array>
+    <string-array name="voice_genders">
+        <item>Feminina</item>
+        <item>Masculina</item>
+    </string-array>
+</resources>

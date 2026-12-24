@@ -1,0 +1,27 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+app/build/
+app/libs/
+.cxx/
+.idea/
+.DS_Store
+*.apk
+*.aab
+local.properties
+
+# Model bundles are downloaded at runtime — never commit
+*.zip
+*.tar.bz2
+*.onnx
+*.bin
+*.data
+*.json
+!data/*.json
+!data/**/*.json
+
+# Logs
+*.log
+__pycache__/
+*.pyc
+artifacts/

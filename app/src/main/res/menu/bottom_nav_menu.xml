@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dub"
+        android:icon="@android:drawable/ic_media_play"
+        android:title="Dublar" />
+    <item
+        android:id="@+id/nav_projects"
+        android:icon="@android:drawable/ic_menu_gallery"
+        android:title="Projetos" />
+    <item
+        android:id="@+id/nav_settings"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:title="Ajustes" />
+</menu>

@@ -1,0 +1,241 @@
+name: Build Dubbr APK
+
+# Publish-only-on-explicit-request: this workflow builds AND releases the APK
+# (it overwrites the release asset for the current version tag), so it must not
+# run implicitly on every push. Run it manually (Actions -> Build Dubbr APK ->
+# Run workflow) after the user confirms a release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build AAR (sherpa-onnx from source) + Dubbr APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      SHERPA_ONNX_ENABLE_C_API: ON
+      SHERPA_ONNX_ENABLE_TTS: ON
+      SHERPA_ONNX_ENABLE_SPEAKER_DIARIZATION: ON
+
+    steps:
+      - name: Checkout Dubbr
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK, NDK and CMake
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools build-tools;34.0.0 platforms;android-34 ndk;27.0.11718014 cmake;3.22.1'
+
+      - name: Show environment
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -lh "$ANDROID_HOME" || true
+          export ANDROID_NDK="$ANDROID_HOME/ndk/27.0.11718014"
+          echo "ANDROID_NDK=$ANDROID_NDK"
+          ls -l "$ANDROID_NDK" || true
+
+      # ------------------------------------------------------------------
+      # Cache the compiled sherpa-onnx AAR so app-only changes rebuild in
+      # minutes instead of recompiling 4 ABIs from source (~20 min).
+      # ------------------------------------------------------------------
+      - name: Restore cached sherpa-onnx AAR
+        id: cache-aar
+        uses: actions/cache@v4
+        with:
+          path: /tmp/sherpa-onnx-aar.aar
+          key: sherpa-onnx-aar-v2-2abi-20261224
+
+      # Build the sherpa-onnx Android AAR from source (master branch) on a
+      # cache miss. Machine translation (VoxNexus) and the latest APIs landed
+      # AFTER the v2.0.4 release, so the prebuilt AAR does not contain them.
+      # ------------------------------------------------------------------
+      - name: Clone sherpa-onnx (master)
+        if: steps.cache-aar.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          git clone --depth 1 --branch master https://github.com/k2-fsa/sherpa-onnx.git /tmp/sherpa-onnx
+          cd /tmp/sherpa-onnx
+          grep -m1 SHERPA_ONNX_VERSION CMakeLists.txt
+
+      - name: Build android arm64-v8a libs
+        if: steps.cache-aar.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          cd /tmp/sherpa-onnx
+          export ANDROID_NDK="$ANDROID_HOME/ndk/27.0.11718014"
+          ./build-android-arm64-v8a.sh
+          mkdir -p jniLibs/arm64-v8a
+          cp -v ./build-android-arm64-v8a/install/lib/*.so ./jniLibs/arm64-v8a/
+          rm -rf ./build-android-arm64-v8a
+
+      - name: Build android armeabi-v7a libs
+        if: steps.cache-aar.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          cd /tmp/sherpa-onnx
+          export ANDROID_NDK="$ANDROID_HOME/ndk/27.0.11718014"
+          ./build-android-armv7-eabi.sh
+          mkdir -p jniLibs/armeabi-v7a
+          cp -v ./build-android-armv7-eabi/install/lib/*.so ./jniLibs/armeabi-v7a/
+          rm -rf ./build-android-armv7-eabi
+
+
+
+      - name: Copy native libs into the AAR module
+        if: steps.cache-aar.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          cd /tmp/sherpa-onnx
+          for arch in arm64-v8a armeabi-v7a; do
+            mkdir -p android/SherpaOnnxAar/sherpa_onnx/src/main/jniLibs/$arch
+            cp -v jniLibs/$arch/* android/SherpaOnnxAar/sherpa_onnx/src/main/jniLibs/$arch/ 2>/dev/null || true
+          done
+          ls -lh android/SherpaOnnxAar/sherpa_onnx/src/main/jniLibs/*
+
+      - name: Build sherpa-onnx AAR
+        if: steps.cache-aar.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          # Build the AAR exactly the way sherpa-onnx's own android.yaml CI does:
+          # use the repo's own Gradle wrapper (8.6). Forcing Gradle 8.7 here (the
+          # version the app module needs) breaks AGP 8.4's compatibility check.
+          cd /tmp/sherpa-onnx/android/SherpaOnnxAar
+          chmod +x ./gradlew
+          ./gradlew :sherpa_onnx:assembleRelease --no-daemon --stacktrace
+          cp ./sherpa_onnx/build/outputs/aar/sherpa_onnx-release.aar /tmp/sherpa-onnx-aar.aar
+          ls -lh /tmp/sherpa-onnx-aar.aar
+
+      - name: Place AAR into the app
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/app/libs"
+          cp /tmp/sherpa-onnx-aar.aar "$GITHUB_WORKSPACE/app/libs/sherpa-onnx.aar"
+          ls -lh "$GITHUB_WORKSPACE/app/libs"
+
+      # ------------------------------------------------------------------
+      # Build the Dubbr app APK.
+      # ------------------------------------------------------------------
+      - name: Run unit tests
+        shell: bash
+        # No -e here: capture the exit code so we can surface the log in annotations.
+        run: |
+          set +e
+          curl -fsSL -o /tmp/gradle.zip \
+            https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          GRADLE=/tmp/gradle-8.7/bin/gradle
+          chmod +x "$GRADLE"
+          cd "$GITHUB_WORKSPACE"
+          "$GRADLE" :app:testDebugUnitTest --no-daemon --stacktrace > /tmp/app-test.log 2>&1
+          rc=$?
+          cat /tmp/app-test.log
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::Gradle :app:testDebugUnitTest failed with exit $rc — error snippet emitted below"
+            grep -i -E "^(e:|.*Exception|.*FAILED|.*caused by|.*error)" /tmp/app-test.log | tail -n 60 | sed 's/^/::error:: /'
+            tail -n 40 /tmp/app-test.log | sed 's/^/::error:: /'
+            exit "$rc"
+          fi
+
+      - name: Build Dubbr APK
+        shell: bash
+        # No -e here: capture the exit code so we can surface the log in annotations.
+        run: |
+          set +e
+          GRADLE=/tmp/gradle-8.7/bin/gradle
+          cd "$GITHUB_WORKSPACE"
+          "$GRADLE" :app:assembleDebug --no-daemon --stacktrace > /tmp/app-build.log 2>&1
+          rc=$?
+          cat /tmp/app-build.log
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::Gradle :app:assembleDebug failed with exit $rc — error snippet emitted below"
+            grep -i -E "^(e:|.*Exception|.*FAILED|.*caused by|.*error)" /tmp/app-build.log | tail -n 60 | sed 's/^/::error:: /'
+            tail -n 20 /tmp/app-build.log | sed 's/^/::error:: /'
+            exit "$rc"
+          fi
+
+      - name: Locate APK, version and checksum
+        shell: bash
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          APK=$(find app/build/outputs/apk/debug -name '*.apk' | head -n1)
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts)
+          NAMED_APK="Dubbr-v${VERSION_NAME}.apk"
+          cp "$APK" "$NAMED_APK"
+          SHA=$(sha256sum "$NAMED_APK" | awk '{print $1}')
+          echo "APK_PATH=$NAMED_APK" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "APK_SHA256=$SHA" >> "$GITHUB_ENV"
+          cat > release-version.json <<EOF
+          {
+            "app": "Dubbr",
+            "versionName": "${VERSION_NAME}",
+            "versionCode": ${VERSION_CODE},
+            "tag": "v${VERSION_NAME}",
+            "apk": "${NAMED_APK}",
+            "sha256": "${SHA}",
+            "sizeBytes": $(stat -c%s "$NAMED_APK"),
+            "build": ${GITHUB_RUN_NUMBER},
+            "commit": "${GITHUB_SHA}",
+            "branch": "${GITHUB_REF_NAME}",
+            "builtAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "minSdk": 24,
+            "targetSdk": 34
+          }
+          EOF
+          ls -lh "$NAMED_APK" release-version.json
+          echo "Dubbr v$VERSION_NAME ($VERSION_CODE) sha256=$SHA"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dubbr-apk-v${{ env.VERSION_NAME }}
+          path: ${{ env.APK_PATH }}
+          retention-days: 90
+
+      - name: Publish to GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: false
+          prerelease: false
+          allowUpdates: true
+          removeOtherAssets: false
+          tag_name: v${{ env.VERSION_NAME }}
+          name: Dubbr v${{ env.VERSION_NAME }} — Dublagem local de qualquer vídeo (sem API)
+          body: |
+            ## Dubbr v${{ env.VERSION_NAME }} (versionCode ${{ env.VERSION_CODE }})
+
+            APK oficial versionado: **`Dubbr-v${{ env.VERSION_NAME }}.apk`**
+            SHA-256: `${{ env.APK_SHA256 }}`
+
+            ### Essência do AutoDub adaptada a qualquer vídeo
+            - **Somente arquivo de vídeo**: escolha um vídeo do aparelho (ou compartilhe para o Dubbr). Sem links, sem YouTube.
+            - **100% sem API e sem chave**: ASR, diarização, tradução e vozes rodam localmente no aparelho. Nenhuma credencial é solicitada ou embutida.
+            - **Estilo AutoDub (`autodub.crx`)**: velocidade padrão 1,5x, volume da dublagem 100%, áudio original abaixado (25%), legendas `.srt` bilíngues ou só tradução, tamanho da legenda e transcrição traduzida.
+            - **Vozes próprias e permanentes por personagem**: escolha feminina/masculina para o 1º personagem; cada personagem recebe uma voz fixa que **nunca troca**.
+            - **Continuar vídeo**: mantém exatamente as vozes dos personagens anteriores do projeto; só locutores inéditos ganham voz nova.
+            - **Aba Projetos**: organize todos os vídeos, veja personagens/vozes, exporte/importe backup JSON.
+
+            ### Instalação
+            Baixe `Dubbr-v${{ env.VERSION_NAME }}.apk` e instale no Android (permitir instalação de fontes desconhecidas).
+            Os bundles de modelos locais (~0,7 GB) são baixados no primeiro uso; depois disso funciona offline.
+
+            Build ${{ github.run_number }} · branch `${{ github.ref_name }}` · commit `${{ github.sha }}`
+          files: |
+            ${{ env.APK_PATH }}
+            release-version.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
