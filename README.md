@@ -1,53 +1,47 @@
-# Dubbr
+# Dubbr — Dublagem local de qualquer vídeo para Português (Brasil)
 
-**Dublagem de vídeos para Português do Brasil com vozes próprias e permanentes por personagem.**
+**v2.0.0 (`versionCode 9`)** · **somente arquivo de vídeo** · **100% sem API, sem chave e sem login**
 
-Envie um **arquivo de vídeo** ou cole o **link do vídeo**. O Dubbr detecta o idioma, transcreve, separa os locutores, traduz cada fala para PT-BR e dubla o vídeo criando **uma voz fixa por personagem** — usando a **API do [arena.ai](https://arena.ai)** (configurável em Ajustes) ou geração 100% offline. Ao **continuar um vídeo**, as vozes dos personagens anteriores são preservadas exatamente; apenas locutores inéditos recebem vozes novas. Tudo fica organizado na **aba Projetos**.
+Dubbr pega a **essência do [`autodub.crx`](assets/autodub.crx)** (o arquivo que você enviou ao GitHub) e a transforma de uma extensão presa ao YouTube em um **APK Android e um site** que dublam **qualquer vídeo que você enviar**, inteiramente no aparelho.
 
-## Recursos (v1.0.0)
+## Regras desta versão
+- ✅ **Só enviar vídeo**: escolha um arquivo ou compartilhe o vídeo com o app. **Não há campo de link nem integração com YouTube.**
+- ✅ **Sem API e sem chave**: nenhum endpoint, token, login ou credencial. ASR, diarização, tradução e vozes rodam **locais** (sherpa-onnx: Whisper + pyannote/WeSpeaker + VoxNexus MT + Supertonic TTS).
+- ✅ **Vozes próprias e permanentes por personagem**: cada personagem recebe uma voz fixa (`locked`) que **nunca troca**.
+- ✅ **Continuar vídeo**: mantém exatamente as vozes dos personagens anteriores do projeto; só locutores novos ganham voz.
+- ✅ **Aba Projetos**: separa todos os vídeos criados, com biblioteca de vozes, histórico e export/import JSON.
 
-- **Duas entradas:** enviar vídeo do aparelho (ou compartilhar) **ou** colar link HTTP(S). Links diretos funcionam na hora; para YouTube/TikTok há suporte a um resolvedor yt-dlp opcional.
-- **Qualquer idioma suportado → PT-BR:** detecção automática + Whisper ASR + VoxNexus MT (`por_Latn`).
-- **Vozes permanentes por personagem:** `voice_id` criado uma única vez no arena.ai (ou `sid` offline), marcado com `locked = true` no projeto. A voz **nunca troca** entre falas nem episódios.
-- **Continuar vídeo:** herda os personagens e o `speakerMap` do projeto anterior; só personagens novos ganham voz nova.
-- **Aba Projetos:** cards com vídeos, personagens/vozes, abrir/continuar/criar/excluir, exportar/importar JSON e backup opcional no GitHub.
-- **APKs versionados no GitHub:**/releases `v1.0.0` com `Dubbr-v1.0.0.apk`, `release-version.json` e SHA-256.
+## Essência do AutoDub adaptada
+| AutoDub (`autodub.crx`) | Dubbr v2.0.0 |
+|---|---|
+| 1,5x de velocidade | Velocidade padrão **1,5x** no TTS |
+| Volume 100% + áudio original abaixado 25% | Volume e ducking configuráveis |
+| Legendas bilíngues / só tradução / ocultas | Arquivo **`.srt`** no modo escolhido + overlay no site |
+| Transcrição ao lado, tamanho da legenda | Painel de transcrição + ajuste de tamanho |
+| Voz Feminina / Masculina | Voz inicial F/M e vozes fixas por personagem |
+| Ícones e textos pt-BR | Ícones em `app/src/main/res/drawable/` e `web/icons/` |
+| YouTube + `api.autodub.net` | **Qualquer arquivo local + nenhum servidor** |
 
 ## Downloads
+| Versão | APK |
+|---|---|
+| **v2.0.0** (versionCode 9) | [`Dubbr-v2.0.0.apk`](https://github.com/Flow77777/Dubbr/releases/tag/v2.0.0) |
 
-| Versão | APK | Notas |
-|---|---|---|
-| **v1.0.0** (versionCode 8) | [`Dubbr-v1.0.0.apk`](https://github.com/Flow77777/Dubbr/releases/tag/v1.0.0) | Aba Projetos, link de vídeo, vozes Arena.ai, continuidade · SHA-256 `2fdafeca…fd987` |
-| v0.2.5 (versionCode 7) | `v0.2.5` | Pipeline offline estável, streaming mix |
-
-Veja o catálogo completo em [`data/versions.json`](data/versions.json) e o histórico em [`CHANGELOG.md`](CHANGELOG.md).
+Catálogo completo e SHA-256 em [`data/versions.json`](data/versions.json).
 
 ## Documentação
+- **[Plano completo](docs/PLANO_COMPLETO.md)** — arquitetura, pipeline, projetos, site, roadmap e limitações.
+- **[Transformação do autodub.crx](docs/TRANSFORMACAO_AUTODUB.md)** — o que foi analisado e adaptado do arquivo enviado.
+- **[Guia de Projetos](docs/PROJETOS.md)** — como usar, continuar vídeos e fazer backup.
+- **[Modelos e licenças](docs/MODELS.md)** · [`NOTICE`](NOTICE).
+- **Dados versionados:** `data/` (versões, motores, roadmap, schemas) · `assets/autodub.crx`.
 
-- **[Plano completo](docs/PLANO_COMPLETO.md)** — arquitetura, pipeline, modelo de dados, estratégia de vozes, releases e roadmap.
-- **[Contrato da API de vozes](docs/ARENA_API.md)** — endpoints e configuração do arena.ai.
-- **[Guia de Projetos](docs/PROJETOS.md)** — como criar, continuar e fazer backup.
-- **[Modelos e licenças](docs/MODELS.md)** — Sherpa-onnx, Whisper, WeSpeaker, Supertonic, VoxNexus.
-- **Dados versionados em `data/`:** schemas JSON, catálogo de versões, provedores, roadmap e backups.
+## Site (`web/`)
+Protótipo estático do site que você quer criar: mesma interface e entradas somente por arquivo, dublagem com as vozes pt-BR do navegador (Web Speech API, sem API/chave), importação do `.srt` gerado pelo APK, projetos em JSON e link para baixar o APK. Pode ser publicado no GitHub Pages.
 
-## Como configurar as vozes do arena.ai
-
-1. Abra **Ajustes → Vozes dos personagens**.
-2. Selecione *Arena.ai* ou *Automático*.
-3. Informe o **endpoint HTTPS** (padrão `https://arena.ai/api`), sua **chave de API** e o **modelo TTS**.
-4. Toque em *Testar conexão Arena.ai*.
-5. Nenhuma credencial é embutida no APK: ficam apenas no aparelho.
-
-Sem chave, o Dubbr usa o modo offline (modelos baixados uma vez no primeiro uso, ~0.7 GB).
-
-## Build e publicação
-
+## Compilar e publicar nova versão
 ```bash
 gh workflow run "Build Dubbr APK" --ref arena/f303d3d8-dubbr
 gh run watch
 ```
-O workflow roda os testes JVM, compila o AAR nativo e o APK, calcula SHA-256 e publica o GitHub Release `v<versionName>` com o APK renomeado.
-
-## Licenças
-
-Código sob a licença em [`LICENSE`](LICENSE); modelos de terceiros conforme [`NOTICE`](NOTICE) e [`docs/MODELS.md`](docs/MODELS.md).
+O workflow roda testes JVM, compila o AAR nativo (arm64-v8a + armeabi-v7a), gera `Dubbr-v<version>.apk`, calcula SHA-256 e publica o GitHub Release `v<version>`.

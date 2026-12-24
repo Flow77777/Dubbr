@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
-import android.util.Base64
 import android.util.TypedValue
 import android.view.View
 import android.widget.ArrayAdapter
@@ -238,7 +237,7 @@ class MainActivity : AppCompatActivity() {
         val rateListener = object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 val rate = (80 + p) / 100.0f
-                binding.lblRateValue.text = String.format(java.util.Locale.PT, "%.2fx", rate) +
+                binding.lblRateValue.text = String.format(java.util.Locale("pt", "BR"), "%.2fx", rate) +
                     if (kotlin.math.abs(rate - 1.5f) < 0.01f) " (mantém o ritmo do vídeo)" else ""
             }
             override fun onStartTrackingTouch(sb: SeekBar?) {}

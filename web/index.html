@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dubbr Web — dublagem de qualquer vídeo em PT-BR</title>
+  <link rel="icon" href="icons/icon48.plasmo.aced7582.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.plasmo.aced7582.png" alt="Dubbr" />
+    <div>
+      <h1>Dubbr Web</h1>
+      <p>Qualquer vídeo em Português (Brasil) · só arquivo · sem API e sem chave</p>
+    </div>
+    <a class="apk" href="https://github.com/Flow77777/Dubbr/releases" target="_blank" rel="noopener">Baixar APK ↗</a>
+  </header>
+
+  <nav>
+    <button class="tab active" data-tab="dub">Dublar</button>
+    <button class="tab" data-tab="projects">Projetos</button>
+    <button class="tab" data-tab="settings">Ajustes</button>
+  </nav>
+
+  <main>
+    <section id="tab-dub" class="panel">
+      <label id="drop" class="drop">
+        <input type="file" id="videoFile" accept="video/*" hidden />
+        <strong>Escolher vídeo do aparelho</strong>
+        <span>ou arraste um arquivo de vídeo aqui (MP4, MKV, WEBM, MOV)</span>
+      </label>
+      <p id="videoName" class="muted">Nenhum vídeo selecionado</p>
+
+      <div class="row">
+        <label>Projeto
+          <input id="projectName" type="text" placeholder="Ex.: Minha Série T1" />
+        </label>
+        <label class="check"><input id="continuation" type="checkbox" /> Continuar vídeo (mesmas vozes dos personagens anteriores)</label>
+      </div>
+
+      <div id="playerBox" class="hidden">
+        <video id="video" controls playsinline></video>
+        <div id="subtitleOverlay" class="subtitle"></div>
+        <div class="controls">
+          <button id="btnDub">▶ Dublar / reproduzir com voz pt-BR</button>
+          <button id="btnStop" class="secondary">■ Parar</button>
+          <label class="small">Importar legenda .srt
+            <input type="file" id="srtFile" accept=".srt,text/plain" />
+          </label>
+        </div>
+        <p class="muted small">O vídeo é processado no seu navegador. Nenhum arquivo é enviado para servidor algum.</p>
+      </div>
+
+      <div id="transcriptBox" class="hidden">
+        <h3>Transcrição / legenda traduzida</h3>
+        <textarea id="transcript" rows="8" placeholder="Cole aqui a transcrição traduzida ou importe o .srt gerado pelo APK..."></textarea>
+      </div>
+    </section>
+
+    <section id="tab-projects" class="panel hidden">
+      <div class="controls">
+        <button id="btnExport">Exportar projetos JSON</button>
+        <button id="btnImport" class="secondary">Importar JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden />
+      </div>
+      <div id="projectsList"></div>
+    </section>
+
+    <section id="tab-settings" class="panel hidden">
+      <h3>Dublagem (estilo AutoDub)</h3>
+      <label>Velocidade da dublagem: <b id="rateVal">1,5x</b>
+        <input type="range" id="rate" min="80" max="200" value="150" />
+      </label>
+      <label>Volume da dublagem: <b id="dubVolVal">100%</b>
+        <input type="range" id="dubVol" min="0" max="100" value="100" />
+      </label>
+      <label>Áudio original
+        <select id="originalAudio">
+          <option value="duck">Abaixado durante a dublagem</option>
+          <option value="keep">Sem alteração</option>
+          <option value="silence">Silenciado</option>
+        </select>
+      </label>
+      <label>Redução do áudio original: <b id="duckVal">25%</b>
+        <input type="range" id="duck" min="0" max="90" value="25" />
+      </label>
+      <label>Legendas
+        <select id="subtitleMode">
+          <option value="bilingual">Tradução + original (bilíngue)</option>
+          <option value="translated">Só tradução</option>
+          <option value="hidden">Oculta</option>
+        </select>
+      </label>
+      <label>Tamanho da legenda: <b id="subSizeVal">100%</b>
+        <input type="range" id="subSize" min="60" max="160" value="100" />
+      </label>
+      <label class="check"><input type="checkbox" id="transcriptToggle" checked /> Mostrar transcrição traduzida ao lado</label>
+      <label>Voz padrão do 1º personagem
+        <select id="gender"><option value="F">Feminina</option><option value="M">Masculina</option></select>
+      </label>
+      <p class="muted small">
+        Sem chave de API: a dublagem usa as vozes pt-BR já instaladas no navegador (Web Speech API).
+        Para transcrição e tradução automáticas de qualquer idioma totalmente offline, use o APK Dubbr
+        (modelos Whisper + VoxNexus + Supertonic no aparelho) e importe o .srt aqui.
+      </p>
+    </section>
+  </main>
+
+  <footer>Dubbr v2.0.0 · essência adaptada de <code>autodub.crx</code> · 100% local, sem API e sem chave</footer>
+  <script src="app.js"></script>
+</body>
+</html>

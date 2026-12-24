@@ -52,7 +52,7 @@ jobs:
       # ------------------------------------------------------------------
       - name: Restore cached sherpa-onnx AAR
         id: cache-aar
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: /tmp/sherpa-onnx-aar.aar
           key: sherpa-onnx-aar-v2-2abi-20261224
@@ -123,6 +123,13 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/app/libs"
           cp /tmp/sherpa-onnx-aar.aar "$GITHUB_WORKSPACE/app/libs/sherpa-onnx.aar"
           ls -lh "$GITHUB_WORKSPACE/app/libs"
+
+      - name: Save sherpa-onnx AAR to cache
+        if: steps.cache-aar.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/sherpa-onnx-aar.aar
+          key: ${{ steps.cache-aar.outputs.cache-primary-key }}
 
       # ------------------------------------------------------------------
       # Build the Dubbr app APK.

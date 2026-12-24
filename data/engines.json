@@ -1,0 +1,32 @@
+{
+  "app": "Dubbr",
+  "version": "2.0.0",
+  "apiUsed": false,
+  "apiKeyRequired": false,
+  "input": {
+    "allowed": ["file"],
+    "notAllowed": ["video_url", "youtube", "link"],
+    "sources": ["Galeria / escolher arquivo", "Compartilhar vídeo (ACTION_VIEW)"],
+    "formats": ["mp4", "mkv", "webm", "mov", "m4v"]
+  },
+  "onDeviceEngines": [
+    { "id": "asr", "engine": "sherpa-onnx Whisper base", "task": "Detecção de idioma e transcrição por segmento", "network": false },
+    { "id": "diarization", "engine": "pyannote + WeSpeaker", "task": "Separação de locutores e embeddings", "network": false },
+    { "id": "mt", "engine": "VoxNexus MT (por_Latn)", "task": "Tradução para Português do Brasil", "network": false },
+    { "id": "tts", "engine": "Supertonic (vozes permanentes por personagem)", "task": "Síntese PT-BR com speed configurável", "network": false },
+    { "id": "mix", "engine": "AudioUtils + FFmpeg/mux", "task": "Ducking, mix, soft clip, MP4 + SRT", "network": false }
+  ],
+  "autoDubDefaults": {
+    "source": "assets/autodub.crx (_locales/pt_BR/messages.json + popup/settings)",
+    "speechRate": 1.5,
+    "dubVolume": 100,
+    "originalAudio": "duck",
+    "duckLevel": 25,
+    "subtitleMode": "bilingual",
+    "subtitleSize": 100,
+    "transcript": true,
+    "defaultGender": "F",
+    "targetLanguage": "pt-BR"
+  },
+  "abiFilters": ["arm64-v8a", "armeabi-v7a"]
+}

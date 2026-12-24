@@ -11,3 +11,10 @@ ML models redistributed (see docs/MODELS.md for the full list):
 If you use this app in a commercial product, you must review the VoxNexus MT
 license and Gemma Terms, register for commercial use as required, and display
 "Powered by VoxNexus" in the product. See docs/MODELS.md.
+
+AutoDub (autodub.crx)
+  The file assets/autodub.crx, its extracted icons and pt_BR locale strings are
+  included as reference assets provided by the repository owner (origin:
+  autodub.net, AutoDub extension v1.1.0). Only UX parameters, visual assets and
+  locale labels were adapted; no AutoDub server code, API calls or credentials
+  are used by Dubbr v2.0.0.

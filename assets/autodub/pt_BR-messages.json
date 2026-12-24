@@ -1,0 +1,270 @@
+{
+    "extensionName": {
+        "message": "AutoDub: Tradutor Vídeo YouTube & Dublagem IA - traduzir video, legendas",
+        "description": "Name of the extension."
+    },
+    "extensionDescription": {
+        "message": "Traduza e duble o YouTube em português com um clique: dê play e entenda qualquer vídeo na hora. Todo o YouTube, em português.",
+        "description": "Description of the extension."
+    },
+    "popupSubtitle": {
+        "message": "Tradutor e dublagem IA para YouTube",
+        "description": "Short product subtitle shown inside the extension popup."
+    },
+    "openSettings": {
+        "message": "Abrir configurações",
+        "description": "Tooltip for the settings button."
+    },
+    "back": {
+        "message": "Voltar",
+        "description": "Tooltip of the header button that goes from a settings subpage (Dubbing, Translated subtitles) back to the settings home page. One word."
+    },
+    "speechRate": {
+        "message": "Velocidade da dublagem",
+        "description": "Label of the dubbing speed dropdown row on the Dubbing page."
+    },
+    "speechRateHint": {
+        "message": "A dublagem costuma demorar mais que o áudio original, por isso 1,5x mantém o ritmo do vídeo.",
+        "description": "Helper text under the dubbing speed setting explaining why the default is 1.5x."
+    },
+    "voice": {
+        "message": "Voz",
+        "description": "Label for the dubbing voice setting."
+    },
+    "dubbing": {
+        "message": "Dublagem",
+        "description": "Name of the Dubbing row on the settings home page, title of the Dubbing page, and label of the on/off switch at the top of that page."
+    },
+    "dubbingOff": {
+        "message": "Desativado, só legendas",
+        "description": "Summary at the right end of the Dubbing row on the settings home page while dubbing is switched off: only translated subtitles, no synthetic voice, original audio untouched."
+    },
+    "dubbingHint": {
+        "message": "Desative para manter só as legendas traduzidas",
+        "description": "Helper line under the Dubbing on/off switch at the top of the Dubbing page: switching dubbing off leaves only the translated subtitles (no voice, original audio untouched). One short line."
+    },
+    "translationLanguage": {
+        "message": "Idioma da tradução",
+        "description": "Label of the language dropdown row on the settings home page while dubbing is off (subtitles only); replaces 'Dubbing language'."
+    },
+    "dubVolume": {
+        "message": "Volume da dublagem",
+        "description": "Label for the dubbed voice volume slider, 0-100%. 100% is the audio's natural loudness."
+    },
+    "originalAudio": {
+        "message": "Áudio original",
+        "description": "Label of the 'Original audio' dropdown row on the Dubbing page: what happens to the video's own soundtrack while dubbing. The chosen option shows on the right of the row, so options must be short."
+    },
+    "originalAudioDuck": {
+        "message": "Abaixado durante a dublagem",
+        "description": "Original audio dropdown option (default; the UI appends '(Default)'): the soundtrack is turned down while the dubbed voice speaks and comes back in pauses. State wording, 1-4 words."
+    },
+    "originalAudioDuckAlways": {
+        "message": "Abaixado o tempo todo",
+        "description": "Original audio dropdown option: the soundtrack stays turned down for the whole dubbing session, including pauses between sentences, but stays audible. State wording, 1-4 words."
+    },
+    "originalAudioKeep": {
+        "message": "Sem alteração",
+        "description": "Original audio dropdown option: the soundtrack is never turned down. State wording, 1-2 words."
+    },
+    "originalAudioMute": {
+        "message": "Silenciado",
+        "description": "Original audio dropdown option: the soundtrack is silent for the whole dubbing session. State wording, 1-2 words."
+    },
+    "originalVolume": {
+        "message": "Volume do áudio original",
+        "description": "Label of the slider under the 'Original audio' dropdown (shown for 'Lowered while dubbing' and 'Lowered the whole time'): how loud the original soundtrack is while lowered, shown as 'Original audio volume 25%'. Pairs with 'Dubbing volume' above it."
+    },
+    "voiceFemale": {
+        "message": "Feminina",
+        "description": "Gender tag shown after a female voice name."
+    },
+    "voiceMale": {
+        "message": "Masculina",
+        "description": "Gender tag shown after a male voice name."
+    },
+    "default": {
+        "message": "Padrão",
+        "description": "Indicates the default option."
+    },
+    "enable": {
+        "message": "Ativar dublagem",
+        "description": "Button text to enable dubbing."
+    },
+    "disable": {
+        "message": "Dublando... (clique para parar)",
+        "description": "Button text to disable dubbing."
+    },
+    "enableSubtitlesOnly": {
+        "message": "Mostrar legendas traduzidas",
+        "description": "Main button text while dubbing is off (subtitles only): starts translation."
+    },
+    "disableSubtitlesOnly": {
+        "message": "Traduzindo... (clique para parar)",
+        "description": "Main button text while dubbing is off and translation is running."
+    },
+    "subtitlesBilingual": {
+        "message": "Tradução + original",
+        "description": "Translated subtitles option (default): AutoDub draws the translation with the original sentence right under it; YouTube's own captions are hidden."
+    },
+    "subtitlesTranslatedOnly": {
+        "message": "Só tradução",
+        "description": "Translated subtitles option: AutoDub draws only the translation; YouTube's own captions are hidden."
+    },
+    "subtitleSize": {
+        "message": "Tamanho da legenda",
+        "description": "Label for the translated subtitle font size slider (Translated subtitles page), 50-200%."
+    },
+    "transcript": {
+        "message": "Transcrição",
+        "description": "Label of the transcript on/off switch on the Translated subtitles page."
+    },
+    "transcriptShow": {
+        "message": "Mostrar ao lado do vídeo",
+        "description": "Helper line under the Transcript switch: the full translated transcript shows in a panel to the right of the video."
+    },
+    "translationSource": {
+        "message": "Tradução",
+        "description": "Label of the first row on the settings home page, a dropdown that picks the translation engine for dubbing and subtitles; more model options will be added later. Options are shown untranslated, currently Google (default: YouTube's own translation) and AI (AutoDub translates). One short word."
+    },
+    "transcriptTitle": {
+        "message": "Transcrição traduzida",
+        "description": "Heading of the transcript panel next to the video."
+    },
+    "transcriptLoading": {
+        "message": "Traduzindo o restante…",
+        "description": "Footer line of the transcript panel while later parts of the video are still being translated."
+    },
+    "resetSettings": {
+        "message": "Restaurar padrão",
+        "description": "Button that restores every setting except the target language and the chosen voices."
+    },
+    "sendFeedback": {
+        "message": "Enviar feedback",
+        "description": "Link to the AutoDub feedback page on the website."
+    },
+    "ratePromptAsk": {
+        "message": "Está gostando do AutoDub?",
+        "description": "First step of the rating card under the player, shown after a dubbing or subtitles session ends well. Asks how the user feels about AutoDub, not about translation quality; keep the name AutoDub in it (the card sits inside YouTube's page). Two answer buttons follow (Yes / Not really)."
+    },
+    "ratePromptYes": {
+        "message": "Sim",
+        "description": "Positive answer button on the rating card (an emoji is added in code). Leads to the request to rate. One or two words."
+    },
+    "ratePromptNo": {
+        "message": "Nem tanto",
+        "description": "Negative answer button on the rating card (an emoji is added in code). Leads to the request for feedback. One to three words."
+    },
+    "ratePromptThanks": {
+        "message": "Obrigado! Quer avaliar o AutoDub na loja?",
+        "description": "Second step after a positive answer: asks the user to rate the extension. Do not name a specific store: the link goes to the Chrome Web Store or Firefox Add-ons depending on the browser."
+    },
+    "ratePromptSorry": {
+        "message": "Obrigado por nos contar. O que poderia ser melhor?",
+        "description": "Second step after the answer 'Not really': thanks the user and invites feedback instead of rating. Do not apologise or suggest that something went wrong."
+    },
+    "ratePromptFeedback": {
+        "message": "Conte para nós",
+        "description": "Link on the rating card that opens the AutoDub feedback page on the website. One to three words."
+    },
+    "rateNow": {
+        "message": "Avaliar o AutoDub",
+        "description": "Link on the rating request card that opens the extension's review page in the browser's extension store."
+    },
+    "rateLater": {
+        "message": "Agora não",
+        "description": "Button on the rating request card that hides the card for two weeks (after a second press, for good). One to three words."
+    },
+    "subtitlesDisplay": {
+        "message": "Legendas traduzidas",
+        "description": "Name of the Translated subtitles row on the settings home page and title of that page (display options, subtitle size, transcript)."
+    },
+    "subtitlesHide": {
+        "message": "Não mostrar",
+        "description": "Translated subtitles option: no translated subtitles on the video; YouTube's own captions stay as they are."
+    },
+    "subtitlesBilingualShort": {
+        "message": "Bilíngue",
+        "description": "Short summary of the 'Translation + original' option, shown at the right end of the Translated subtitles row on the settings home page: the translation and the original sentence are both visible. One or two words."
+    },
+    "subtitlesTranslatedOnlyShort": {
+        "message": "Só tradução",
+        "description": "Short summary of the 'Translation only' option, shown at the right end of the Translated subtitles row on the settings home page: only the translation is visible. One to three words."
+    },
+    "subtitlesHiddenShort": {
+        "message": "Oculta",
+        "description": "Short summary of the 'Don't show' option, shown at the right end of the Translated subtitles row on the settings home page: no translated subtitles on the video. One word."
+    },
+    "autoDub": {
+        "message": "Dublagem automática",
+        "description": "Label of the auto-dubbing on/off switch on the settings home page."
+    },
+    "autoDubForeign": {
+        "message": "Automática para vídeos estrangeiros",
+        "description": "Helper line under the Auto-dubbing switch: dubbing starts by itself when the video's language differs from the dubbing language."
+    },
+    "autoDubDisclosure": {
+        "message": "Ao ativar, legendas públicas são enviadas ao AutoDub para tradução e geração de áudio. Detalhes de privacidade.",
+        "description": "Disclosure link shown next to the auto-dub setting."
+    },
+    "ttsLineSkipped": {
+        "message": "Não foi possível dublar esta frase. A dublagem continua.",
+        "description": "Short notice in the settings panel when one sentence could not be voiced; dubbing goes on with the next sentence. No error code and no 'Warning'."
+    },
+    "instructionText": {
+        "message": "Clique no ícone do AutoDub nos controles do player do YouTube para começar a dublagem.",
+        "description": "Popup instruction: how to start dubbing with the AutoDub icon in the YouTube player controls."
+    },
+    "targetLanguage": {
+        "message": "Idioma da dublagem",
+        "description": "Label of the language dropdown row on the settings home page: the language the video is dubbed into."
+    },
+    "loadingPreparingDubbing": {
+        "message": "[AutoDub] Preparando a dublagem...",
+        "description": "Message shown when preparing dubbing"
+    },
+    "loadingPreparingSubtitles": {
+        "message": "[AutoDub] Preparando as legendas...",
+        "description": "Loading overlay text while dubbing is off (subtitles only): translation is being prepared."
+    },
+    "loadingWaitingForAd": {
+        "message": "[AutoDub] Aguardando o fim do anúncio...",
+        "description": "Message shown while waiting for an ad to finish"
+    },
+    "loadingTranslatingVideo": {
+        "message": "[AutoDub] Traduzindo o vídeo...",
+        "description": "Message shown when translating video content"
+    },
+    "loadingNoSubtitlesAvailable": {
+        "message": "[AutoDub] Este vídeo ainda não tem legendas para traduzir.",
+        "description": "Error shown in the player only when the video has no caption tracks at all. Calm wording."
+    },
+    "loadingSubtitleCaptureFailed": {
+        "message": "[AutoDub] Não foi possível carregar as legendas deste vídeo. Recarregue a página e tente novamente",
+        "description": "Error message when the video has subtitles but the extension could not obtain the subtitle request"
+    },
+    "loadingTranslateFailed": {
+        "message": "[AutoDub] Não foi possível traduzir este vídeo agora. Tente novamente daqui a pouco.",
+        "description": "Error shown in the player when the video has captions but AutoDub could not translate them this time (the server did not answer in time or returned an error). Calm wording; does not blame the user or their network."
+    },
+    "loadingStartFailed": {
+        "message": "[AutoDub] Não foi possível iniciar desta vez. Tente novamente daqui a pouco.",
+        "description": "Error shown in the player when starting dubbing failed for an unexpected reason. Calm wording; does not mention the user's network."
+    },
+    "openYouTube": {
+        "message": "Abrir YouTube",
+        "description": "Button text to open YouTube"
+    },
+    "account": {
+        "message": "Conta",
+        "description": "Label of the account row at the top of the in-player settings panel"
+    },
+    "signIn": {
+        "message": "Entrar",
+        "description": "Popup button that opens autodub.net to sign in (optional; every feature works without signing in)"
+    },
+    "signOut": {
+        "message": "Sair",
+        "description": "Popup button to sign out of the AutoDub account"
+    }
+}

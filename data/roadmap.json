@@ -1,53 +1,52 @@
 {
   "product": "Dubbr",
   "defaultTargetLanguage": "pt-BR",
+  "apiKeyRequired": false,
+  "inputMode": "file-only",
   "milestones": [
     {
-      "version": "1.0.0",
-      "status": "released",
+      "version": "2.0.0",
+      "status": "in_progress",
       "features": [
-        "Aba Projetos (lista, detalhe, criar, excluir, exportar/importar JSON)",
-        "Entrada por arquivo e por link",
-        "Vozes permanentes por personagem via Arena.ai ou offline",
-        "Continuar vídeo com herança exata das vozes anteriores",
-        "APK versionado publicado no GitHub Releases com SHA-256"
+        "APK somente com envio de arquivo de vídeo",
+        "100% offline sem API e sem chave",
+        "Essência do autodub.crx (1,5x, duck 25%, legendas bilíngues, transcrição, F/M)",
+        "Vozes permanentes por personagem e continuação de vídeo",
+        "Aba Projetos + JSON + site protótipo em web/"
       ]
     },
     {
-      "version": "1.1.0",
+      "version": "2.1.0",
       "status": "planned",
       "features": [
-        "Renomear personagens e editar descrição da voz",
-        "Prévia de áudio de cada voz na aba Projetos",
-        "Player integrado com legendas PT-BR"
+        "Renomear personagens e ouvir prévia de cada voz",
+        "Escolher voz feminina/masculina por personagem",
+        "Legendas embutidas no MP4"
       ]
     },
     {
-      "version": "1.2.0",
+      "version": "2.2.0",
       "status": "planned",
       "features": [
         "Editor de transcrição/tradução antes da síntese",
-        "Fusão manual de locutores para uma mesma voz",
-        "Controle de velocidade e tom por personagem"
+        "Sincronização labial leve",
+        "Dublagem em lote dentro de um projeto"
       ]
     },
     {
-      "version": "1.3.0",
+      "version": "2.3.0",
       "status": "planned",
       "features": [
-        "Ajuste fino de sincronização labial/timings",
-        "Dublagem em lote de vários vídeos do mesmo projeto",
-        "Sincronização bidirecional de projetos com GitHub"
+        "Modelos ASR/MT/TTS em WASM para o site funcionar offline igual ao APK",
+        "Publicação do site em GitHub Pages"
       ]
     },
     {
-      "version": "2.0.0",
+      "version": "3.0.0",
       "status": "planned",
       "features": [
         "APK assinado com keystore de release e AAB para Play Store",
-        "Resolvedor yt-dlp hospedado para plataformas de vídeo",
-        "Múltiplos idiomas de destino (PT-BR padrão) e legendas SRT",
-        "Telemetria opt-in, tablets e acessibilidade"
+        "Acessibilidade e suporte a tablets"
       ]
     }
   ]

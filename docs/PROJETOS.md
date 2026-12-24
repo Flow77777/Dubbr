@@ -1,22 +1,29 @@
-# Guia: aba Projetos e continuidade de vozes
+# Guia: como usar o Dubbr v2.0.0
 
-## Criar e dublar um projeto
-1. Na aba **Dublar**, escolha **Enviar vídeo** (arquivo do aparelho ou compartilhar) ou **Link do vídeo** (cole URL e toque em *Baixar e usar este link*).
+## 1. Dublar um vídeo (somente arquivo)
+1. Toque em **Escolher vídeo do aparelho** (ou compartilhe um vídeo para o Dubbr pela galeria).
 2. Informe o **Nome do projeto** (ex.: `Minha Série T1`).
-3. Deixe **Continuar vídeo** desmarcado na primeira vez: o app identifica os locutores e cria **uma voz permanente para cada personagem**.
+3. Na primeira vez, deixe **Continuar vídeo** desmarcado: o app identifica os locutores e cria **uma voz fixa por personagem**, 100% offline.
 4. Toque em **Dublar vídeo para Português (Brasil)**.
-5. Acompanhe o progresso e toque em **Abrir vídeo dublado** ao concluir.
+5. Ao terminar: **Abrir vídeo dublado**, **Compartilhar** ou **Abrir legendas (.srt)**. A *Transcrição traduzida* aparece na tela.
 
-## Continuar um vídeo mantendo as mesmas vozes
-1. Na aba **Projetos**, abra o projeto desejado e confira a lista *Personagens e vozes permanentes*; ou toque diretamente em **Continuar** no card do projeto.
-2. Na aba **Dublar**, confirme que **Continuar vídeo** está marcado e que o *Projeto anterior* correto está selecionado.
-3. Envie o novo vídeo/link e dublique.
+## 2. Ajustes (padrões do AutoDub)
+- **Velocidade da dublagem:** 1,5x por padrão (mantém o ritmo do vídeo).
+- **Volume da dublagem:** 100%.
+- **Áudio original:** Abaixado durante a dublagem (25%) / Sem alteração / Silenciado.
+- **Legendas (.srt):** Tradução + original (bilíngue) / Só tradução / Oculta.
+- **Tamanho da legenda** e **Mostrar transcrição traduzida ao lado**.
+- **Voz do primeiro personagem:** Feminina ou Masculina; os demais alternam, e cada voz fica travada no projeto.
+- **Idioma origem:** vazio = detectar automaticamente (qualquer idioma suportado → PT-BR).
 
-**O que acontece com as vozes:**
-- Personagens reconhecidos (por embedding de voz ou pelo mapa do locutor do vídeo anterior) **mantêm exatamente o mesmo `voice_id` da Arena.ai ou o mesmo `sid` offline** — a voz não é recriada nem reembaralhada.
-- Apenas locutores **novos**, que não correspondem a nenhum personagem anterior do projeto, recebem uma voz nova.
-- Outros projetos não compartilham vozes: cada projeto tem sua própria biblioteca de personagens.
+## 3. Continuar vídeo (mesmas vozes)
+Na aba **Projetos**, toque em **Continuar** no card do projeto (ou marque *Continuar vídeo* e selecione o projeto anterior na aba Dublar). Envie o novo arquivo:
+- Personagens reconhecidos mantêm **exatamente a mesma voz** (`sid` travado) — nunca é recriada.
+- Apenas locutores inéditos recebem voz nova.
+- Cada projeto tem sua própria biblioteca de personagens; projetos diferentes não compartilham vozes.
 
-## Backup e dados no GitHub
-- **Exportar JSON** / **Importar JSON** na aba Projetos: arquivo portátil com todos os projetos, vídeos, personagens e IDs de voz (sem chaves de API).
-- **Ajustes → Dados no GitHub**: informe `dono/repo`, token com escopo `repo` e toque em *Enviar dados dos projetos ao GitHub* para publicar um snapshot em `data/backups/`.
+## 4. Backup
+**Exportar JSON** / **Importar JSON** na aba Projetos salva todos os projetos, vídeos, personagens e vozes permanentes — sem nenhuma chave ou credencial.
+
+## 5. Modelos e privacidade
+Na primeira execução o app baixa os bundles de modelos locais (~0,7 GB); depois disso funciona sem internet. Nenhum vídeo, áudio ou texto sai do aparelho: **não existe API, chave, conta ou servidor**.

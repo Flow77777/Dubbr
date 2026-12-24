@@ -19,6 +19,8 @@ local.properties
 *.json
 !data/*.json
 !data/**/*.json
+!assets/**/*.json
+!web/*.json
 
 # Logs
 *.log

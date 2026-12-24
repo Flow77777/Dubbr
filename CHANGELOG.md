@@ -1,8 +1,19 @@
 # Changelog
 
-Versões são publicadas no GitHub Releases como `v<versionName>`, com APK nomeado
-`Dubbr-v<versionName>.apk` e checksum SHA-256 em `release-version.json`.
-O APK embute o mesmo `versionName`/`versionCode` de `app/build.gradle.kts`.
+Versões publicadas no GitHub Releases como `v<versionName>`, com APK
+`Dubbr-v<versionName>.apk`, `release-version.json` e SHA-256.
+
+## v2.0.0 — Reconstrução local (somente arquivo, sem API, essência AutoDub)
+
+- **Somente arquivo de vídeo**: removidos o modo de link, `VideoFetcher`, resolvedor e campos de URL. Única entrada: escolher arquivo ou compartilhar vídeo.
+- **Zero API / zero chave**: removidos `ArenaVoiceClient`, endpoint/chave/modelo, teste de conexão e sincronização por token. Tudo roda offline com sherpa-onnx (Whisper + pyannote/WeSpeaker + VoxNexus MT + Supertonic TTS).
+- **Essência do `autodub.crx` (arquivo enviado ao GitHub)**: `assets/autodub.crx` preservado, ícones extraídos para o APK e o site, strings pt-BR de referência e padrões replicados — velocidade **1,5x**, volume **100%**, áudio original **abaixado 25%**, legendas **bilíngues/só tradução/ocultas**, tamanho da legenda, transcrição ao lado e voz inicial **Feminina/Masculina**.
+- **Legendas e transcrição**: o pipeline agora gera `.srt` no modo escolhido e devolve a transcrição traduzida; o app permite abrir/compartilhar o vídeo dublado e abrir o `.srt`.
+- **Mix configurável**: `AudioUtils.mixLineInto` aceita `duckGain` e `dubGain`; voz sintetizada com `speed = 1,5x` para manter o ritmo.
+- **Vozes permanentes e continuação mantidas**: `sid` travado por personagem, `speakerMap`, aba Projetos e export/import JSON sem credenciais.
+- **Site (`web/`)**: protótipo estático com a mesma interface, entrada só por arquivo, Web Speech API pt-BR (sem chave), importação de `.srt`, ajustes AutoDub e projetos JSON.
+- **APK menor e build mais rápido**: apenas `arm64-v8a` + `armeabi-v7a`; release `v2.0.0` (`versionCode 9`).
+
 
 ## v1.0.0 — Projetos, link de vídeo e vozes permanentes via arena.ai
 
