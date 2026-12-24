@@ -26,7 +26,7 @@
     },
     "sid": {
       "type": "integer",
-      "description": "Índice permanente no arquivo *.bin de vozes do projeto (-1 quando Arena.ai)"
+      "description": "Índice permanente no arquivo *.bin de vozes do projeto"
     },
     "weights": {
       "type": "object",

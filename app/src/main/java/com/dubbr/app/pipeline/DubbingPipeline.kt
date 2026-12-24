@@ -206,7 +206,7 @@ object DubbingPipeline {
                 val sid = VoiceCreator.appendMixedVoice(bin, weights)
                 matched = CharacterProfile(
                     id = id, name = name, gender = gender, sid = sid,
-                    weights = weights, embedding = emb, provider = "offline",
+                    weights = weights, embedding = emb,
                     createdAt = System.currentTimeMillis(), locked = true,
                 )
                 characters.add(matched)
